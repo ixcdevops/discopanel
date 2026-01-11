@@ -40,8 +40,12 @@ cd discopanel
 
 # Generate the rpc/api code for server/client using buf in docker
 docker run --rm -v "$(pwd):/workspace" -w /workspace -u "$(id -u):$(id -g)" bufbuild/buf:latest generate
+#  in dev containers just run:
 
-# Get npm deps and build frontend first
+buf generate
+make gen
+
+# Get npm deps and build frontend first  (set up NPM, the build the app, then return user back to root /)
 cd web/discopanel && npm install && npm run build && cd ../..
 
 # Build backend and embed front end
@@ -78,7 +82,6 @@ docker run -d \
 ## Docker Compose (Recommended)
 
 ```yaml
-
 services:
   discopanel:
     image: nickheyer/discopanel:latest
@@ -90,7 +93,7 @@ services:
 
     # Option 2 (MORE COMPLICATED, ONLY USE IF YOU NEEDED): Use bridge mode with port mapping (default)
     #
-    # NOTE: Only specify minecraft server ports (25565 ... etc) for proxied minecraft servers using a hostname. 
+    # NOTE: Only specify minecraft server ports (25565 ... etc) for proxied minecraft servers using a hostname.
     #       Discopanel will automatically expose ports needed on the managed minecraft server instances. In other
     #       words, only the discopanel web port is needed + proxy port(s).
     # ports:
@@ -103,7 +106,7 @@ services:
       # Docker socket for managing containers
       # NOTE FOR FEDORA/RHEL/CENTOS/ETC.: SE Linux requires :z to be added as a suffix to volume mounts. EX: - /var/run/docker.sock:/var/run/docker.sock:z
       - /var/run/docker.sock:/var/run/docker.sock
-  
+
       # IMPORTANT: This is where your server(s) data will be stored on the host.
       # You can set this to any path you'd like, but the path must exist AND you must use the same
       # absolute paths below for the below env vars (in the environment section at the bottom). Example:
@@ -114,7 +117,7 @@ services:
 
       - ./backups:/app/backups
       - ./tmp:/app/tmp
-      
+
       # Configuration file, uncomment if you are using a config file (optional, see config.example.yaml for all available options).
       #- ./config.yaml:/app/config.yaml:ro
     environment:
@@ -127,14 +130,14 @@ services:
     # DONT FORGET THIS
     extra_hosts:
       - "host.docker.internal:host-gateway"
-
 ```
 
->> NOTE: Prebuilt binaries coming soon... but just use docker, you'll need it anyways. Ask for help in discord, we'd love to help.
+> > NOTE: Prebuilt binaries coming soon... but just use docker, you'll need it anyways. Ask for help in discord, we'd love to help.
 
 ## Features That Actually Matter
 
 ### Server Management
+
 - Create servers in seconds with any Minecraft version
 - Support for Forge, Fabric, Paper, Spigot, and every other mod loader that exists
 - Live console access and log streaming
@@ -142,30 +145,34 @@ services:
 - Automatic Java version selection (no more version hell, unless you are into that)
 
 ### Proxy System
+
 - Can be enabled / disabled depending on your preference (disabled by default)
 - Automatic routing based on hostname
 - Multiple proxy listeners for different use cases
 - Custom hostnames for each server (`survival.yourserver.com`, `creative.yourserver.com`)
 
->> NOTE: DNS needs a wildcard A record, like `*.yourserver.com` -> your IP
+> > NOTE: DNS needs a wildcard A record, like `*.yourserver.com` -> your IP
 
 - Just one open port is required. No port forwarding nightmares
 
->> NOTE: With just the default proxy port 25565:25565 forwarded, you can host a virtually unlimited amount of servers
+> > NOTE: With just the default proxy port 25565:25565 forwarded, you can host a virtually unlimited amount of servers
 
 ### Modpack Integration
+
 - Direct CurseForge modpack installation
 - Automatic mod downloading and updates
 - Server pack support for easier distribution
 - Manual mod uploads when automation fails
 
 ### Resource Management
+
 - Per-server memory limits
 - JVM flag optimization (Aikar's flags included)
 - Automatic cleanup of orphaned containers
 - Detached mode for persistent servers
 
 ### Security
+
 - Can be enabled / disabled depending on your preference (disabled by default)
 - Built-in user authentication system with role-based access
 - Admin, Editor, and Viewer roles
@@ -187,7 +194,7 @@ proxy:
   listen_ports: [25565]
 ```
 
->> NOTE: There are a metric ton worth of configurable settings for your DiscoPanel and the servers it hosts, they can all be setup here ahead of time
+> > NOTE: There are a metric ton worth of configurable settings for your DiscoPanel and the servers it hosts, they can all be setup here ahead of time
 
 ## Requirements
 
@@ -212,7 +219,7 @@ curl -X POST http://localhost:8080/api/v1/servers \
 curl -X POST http://localhost:8080/api/v1/servers/{id}/start
 ```
 
->> NOTE: See `proto/discopanel/v1` for all the routes, or join the discord and ask about it!
+> > NOTE: See `proto/discopanel/v1` for all the routes, or join the discord and ask about it!
 
 ## Contributing
 

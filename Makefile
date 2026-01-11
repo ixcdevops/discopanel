@@ -4,14 +4,8 @@ DATA_DIR := ./data
 DB_FILE := $(DATA_DIR)/discopanel.db
 FRONTEND_DIR := web/discopanel
 DISCOPANEL_BIN := build/discopanel
-BUF_IMAGE := bufbuild/buf:latest
-BUF_RUN := docker run --rm \
-	--volume "$(shell pwd):/workspace" \
-	--workdir /workspace \
-	--user "$(shell id -u):$(shell id -g)" \
-	--env HOME=/tmp \
-	$(BUF_IMAGE)
-
+# Use local buf if available, otherwise fallback to docker (but prefer local in devcontainer)
+BUF_CMD := buf
 #DISCOSUPPORT_URL := http://localhost:8911
 
 # Development mode - runs backend and frontend concurrently
@@ -79,8 +73,8 @@ kill-dev:
 deps:
 	@echo "Installing Go dependencies..."
 	go mod download
-	@echo "Updating buf dependencies (using Docker)..."
-	$(BUF_RUN) dep update
+	@echo "Updating buf dependencies..."
+	$(BUF_CMD) dep update
 	@echo "Installing frontend dependencies..."
 	cd $(FRONTEND_DIR) && npm install
 
@@ -107,8 +101,8 @@ check:
 	cd $(FRONTEND_DIR) && npm run check
 
 proto:
-	@echo "Generating protocol buffer code (using Docker)..."
-	$(BUF_RUN) generate
+	@echo "Generating protocol buffer code..."
+	$(BUF_CMD) generate
 	@echo "Proto generation complete!"
 
 proto-clean:
@@ -118,20 +112,20 @@ proto-clean:
 	@echo "Proto files cleaned!"
 
 proto-lint:
-	@echo "Linting proto files (using Docker)..."
-	$(BUF_RUN) lint || echo "Buf linting failed, but it's probably just missing comment documentation. Ignore it."
+	@echo "Linting proto files..."
+	$(BUF_CMD) lint || echo "Buf linting failed, but it's probably just missing comment documentation. Ignore it."
 	@echo "Proto linting complete!"
 
 gen: proto-clean proto
 
 proto-format:
-	@echo "Formatting proto files (using Docker)..."
-	$(BUF_RUN) format -w
+	@echo "Formatting proto files..."
+	$(BUF_CMD) format -w
 	@echo "Proto files formatted!"
 
 proto-breaking:
-	@echo "Checking for breaking changes (using Docker)..."
-	$(BUF_RUN) breaking --against '.git#branch=main'
+	@echo "Checking for breaking changes..."
+	$(BUF_CMD) breaking --against '.git#branch=main'
 	@echo "Breaking change check complete!"
 
 # proto-install:
